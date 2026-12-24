@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -81,283 +82,18 @@
           </svg>
         </div>
         <div>
-          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">متتبع الشحنات الصوتي الذكي</h1>
-          <div class="flex items-center gap-2 mt-0.5">
-            <span id="headerAiBadge" class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-              <span id="headerAiDot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-              <span id="headerAiText">وضع الأوامر المحلية الاحتياطي</span>
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- أزرار سريعة (إعدادات AI / إضافة / تصدير / استيراد) -->
-      <div class="flex items-center gap-2">
-        <button id="btnAiSettings" type="button" class="bg-indigo-50 hover:bg-indigo-100 text-brand-700 border border-indigo-200 text-xs sm:text-sm font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-          <span>إعدادات AI</span>
-        </button>
-
-        <button id="btnAddModal" type="button" class="bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
-          <span class="hidden sm:inline">إضافة شحنة جديدة</span>
-          <span class="sm:hidden">إضافة</span>
-        </button>
-
-        <button id="btnExportCsv" type="button" title="تصدير CSV متوافق مع Excel" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          <span class="hidden md:inline">تصدير CSV</span>
-        </button>
-
-        <label for="csvFileInput" title="استيراد CSV" class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 border border-slate-200">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-          </svg>
-          <span class="hidden md:inline">استيراد</span>
-        </label>
-        <input id="csvFileInput" type="file" accept=".csv,text/csv" class="hidden" />
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-7xl mx-auto px-4 pt-4 space-y-4">
-
-    <!-- لوحة الإحصائيات السريعة -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-      <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between">
-        <div>
-          <p class="text-xs font-medium text-slate-500">إجمالي الشحنات</p>
-          <p id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
-        </div>
-        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center font-extrabold text-lg">#</div>
-      </div>
-
-      <div class="bg-white rounded-2xl p-3.5 border border-emerald-200 shadow-sm flex items-center justify-between">
-        <div>
-          <p class="text-xs font-medium text-emerald-700">تم التسليم</p>
-          <p id="statDelivered" class="text-2xl font-extrabold text-emerald-600 mt-0.5">0</p>
-        </div>
-        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-          </svg>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl p-3.5 border border-blue-200 shadow-sm flex items-center justify-between">
-        <div>
-          <p class="text-xs font-medium text-blue-700">قيد التوصيل</p>
-          <p id="statInTransit" class="text-2xl font-extrabold text-blue-600 mt-0.5">0</p>
-        </div>
-        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl p-3.5 border border-amber-200 shadow-sm flex items-center justify-between">
-        <div>
-          <p class="text-xs font-medium text-amber-700">مؤجل / لم يرد</p>
-          <p id="statPostponedOrNoReply" class="text-2xl font-extrabold text-amber-600 mt-0.5">0</p>
-        </div>
-        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16 8l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M5 3a2 2 0 00-2 2v1c0 8.284 6.716 15 15 15h1a2 2 0 002-2v-3.28a1 1 0 00-.684-.948l-4.493-1.498a1 1 0 00-1.21.502l-1.13 2.257a11.042 11.042 0 01-5.516-5.517l2.257-1.128a1 1 0 00.502-1.21L9.228 3.683A1 1 0 008.279 3H5z" />
-          </svg>
-        </div>
-      </div>
-    </section>
-
-    <!-- بطاقة المساعد الصوتي العربي + Gemini AI -->
-    <section class="bg-gradient-to-l from-indigo-600 to-brand-700 rounded-3xl p-4 sm:p-5 text-white shadow-lg">
-      <div class="flex flex-col md:flex-row items-center gap-4">
-        <!-- زر الميكروفون الكبير -->
-        <button id="btnVoiceToggle" type="button" class="shrink-0 w-20 h-20 rounded-full bg-white text-brand-700 hover:bg-indigo-50 flex flex-col items-center justify-center shadow-xl transition transform active:scale-95">
-          <svg id="micIcon" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-          </svg>
-          <span id="micBtnLabel" class="text-[11px] font-extrabold mt-0.5">تحدث الآن</span>
-        </button>
-
-        <!-- تفاصيل وحالة المساعد -->
-        <div class="flex-1 w-full text-center md:text-right space-y-2.5">
-          <div class="flex flex-wrap items-center justify-center md:justify-between gap-2">
-            <div>
-              <h2 class="text-base sm:text-lg font-extrabold flex items-center justify-center md:justify-start gap-2">
-                <span>المساعد الصوتي الذكي (ar-SA)</span>
-                <span id="aiProcessingIcon" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full ai-spinner"></span>
-              </h2>
-              <p id="voiceStatusText" class="text-xs text-indigo-100">تحدث بطبيعتك أو اكتب الأمر لتحديث الجدول تلقائياً</p>
-            </div>
-            <span id="speechSupportBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/20 text-white">
-              جاهز للاستماع
-            </span>
-          </div>
-
-          <!-- شريط النص المسموع أو الإدخال اليدوي السريع -->
-          <form id="quickCommandForm" class="flex gap-2">
-            <input
-              id="quickCommandInput"
-              type="text"
-              placeholder='مثال: "شحنة 1042 العميل رد وقال أجلها بكرة الساعة 5 العصر في حي الفناتير"'
-              class="flex-1 px-4 py-2.5 rounded-xl bg-white/95 text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-300"
-            />
-            <button id="btnSubmitCommand" type="submit" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition shrink-0 shadow">
-              تنفيذ
-            </button>
-          </form>
-
-          <!-- أمثلة ذكية قابلة للضغط للتجربة السريعة -->
-          <div class="flex flex-wrap items-center justify-center md:justify-start gap-1.5 pt-0.5">
-            <span class="text-[11px] text-indigo-200 ml-1">جرّب مثالاً:</span>
-            <button type="button" data-sample="شحنة 1042 العميل رد وقال أجلها بكرة الساعة 5 العصر في حي الفناتير" class="sample-cmd text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-full transition">"1042 رد وأجلها بكرة 5 العصر"</button>
-            <button type="button" data-sample="أضف شحنة 1050 حي الحويلات قيد التوصيل لم يرد ملاحظة البيت عند المسجد" class="sample-cmd text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-full transition">"أضف 1050 حي الحويلات عند المسجد"</button>
-            <button type="button" data-sample="شحنة 1044 تم التسليم واتساب" class="sample-cmd text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-full transition">"1044 تم التسليم واتساب"</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- شريط البحث والتصفية -->
-    <section class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
-      <div class="relative flex-1">
-        <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
-        <input id="searchInput" type="text" placeholder="ابحث برقم الشحنة، الموقع، الموعد، أو الملاحظات..." class="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
-      </div>
-
-      <div class="flex gap-2">
-        <select id="filterDelivery" class="flex-1 sm:flex-none px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
-          <option value="">كل حالات التوصيل</option>
-          <option value="قيد التوصيل">قيد التوصيل</option>
-          <option value="تم التسليم">تم التسليم</option>
-          <option value="مؤجل">مؤجل</option>
-          <option value="مرتجع">مرتجع</option>
-          <option value="ملغي">ملغي</option>
-        </select>
-
-        <select id="filterResponse" class="flex-1 sm:flex-none px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
-          <option value="">كل حالات الرد</option>
-          <option value="تم الرد">تم الرد</option>
-          <option value="لم يرد">لم يرد</option>
-          <option value="مشغول">مشغول</option>
-          <option value="واتساب">واتساب</option>
-        </select>
-      </div>
-    </section>
-
-    <!-- جدول تتبع الشحنات القابل للتعديل المباشر -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-        <div>
-          <h3 class="font-bold text-slate-800 text-sm sm:text-base">جدول الشحنات (<span id="visibleCount">0</span>)</h3>
-          <p class="text-[11px] text-slate-400">يمكنك تعديل موعد التسليم والملاحظات مباشرة داخل الجدول مع حفظ تلقائي فوري</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="btnResetDemo" type="button" class="text-xs font-bold text-slate-500 hover:text-brand-600 px-2 py-1 rounded-lg hover:bg-slate-100 transition">إعادة ضبط تجريبي</button>
-          <button id="btnClearAll" type="button" class="text-xs font-bold text-rose-600 hover:text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-50 transition">مسح الكل</button>
-        </div>
-      </div>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-right border-collapse min-w-[940px]">
-          <thead class="bg-slate-50 text-slate-600 text-xs font-bold border-b border-slate-200">
-            <tr>
-              <th class="py-3 px-3">رقم الشحنة</th>
-              <th class="py-3 px-3">الموقع / الحي</th>
-              <th class="py-3 px-3">حالة التوصيل</th>
-              <th class="py-3 px-3">حالة الرد</th>
-              <th class="py-3 px-3">موعد التسليم</th>
-              <th class="py-3 px-3">ملاحظات</th>
-              <th class="py-3 px-3 text-center">إجراء</th>
-            </tr>
-          </thead>
-          <tbody id="shipmentsTableBody" class="divide-y divide-slate-100 text-sm">
-            <!-- تُملأ الصفوف عبر JavaScript -->
-          </tbody>
-        </table>
-      </div>
-
-      <!-- رسالة في حال عدم وجود نتائج -->
-      <div id="emptyState" class="hidden py-12 text-center px-4">
-        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-          </svg>
-        </div>
-        <p class="font-bold text-slate-700">لا توجد شحنات مطابقة</p>
-        <p class="text-xs text-slate-500 mt-1">أضف شحنة جديدة أو عدّل خيارات البحث والتصفية.</p>
-      </div>
-    </section>
-  </main>
-
-  <!-- زر ميكروفون عائم للجوال -->
-  <button id="fabMic" type="button" class="sm:hidden fixed bottom-5 left-5 z-40 w-14 h-14 rounded-full bg-brand-600 text-white shadow-xl flex items-center justify-center active:scale-95 transition">
-    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-    </svg>
-  </button>
-
-  <!-- نافذة إعدادات Google Gemini API -->
-  <div id="aiModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div class="flex items-center gap-2">
-          <div class="w-9 h-9 rounded-xl bg-indigo-50 text-brand-600 flex items-center justify-center">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-          </div>
-          <div>
-            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">إعدادات Google Gemini AI</h3>
-            <p class="text-[11px] text-slate-500">يُحفظ المفتاح محلياً في جهازك فقط (localStorage)</p>
-          </div>
-        </div>
-        <button id="btnCloseAiModal" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">✕</button>
-      </div>
-
-      <div id="aiModalStatusBox" class="rounded-2xl p-3 border text-xs font-bold flex items-center justify-between bg-slate-50 border-slate-200 text-slate-700">
-        <span id="aiModalStatusText">الحالة: وضع الأوامر المحلية الاحتياطي</span>
-        <span id="aiModalStatusPill" class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">غير مفعّل</span>
-      </div>
-
-      <form id="aiSettingsForm" class="space-y-3.5">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">مفتاح Google Gemini API</label>
-          <div class="relative flex items-center">
-            <input
-              id="inputGeminiKey"
-              type="password"
-              dir="ltr"
-              placeholder="AIzaSy..."
-              autocomplete="off"
-              class="w-full pl-16 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-            />
-            <button
-              id="btnToggleKeyVisibility"
-              type="button"
-              class="absolute left-2 text-xs font-bold text-slate-500 hover:text-brand-600 px-2 py-1 rounded-lg bg-slate-100"
-            >
-              إظهار
-            </button>
-          </div>
-          <p class="text-[11px] text-slate-500 mt-1">
-            يمكنك الحصول على مفتاح مجاني من Google AI Studio. لن يُرسل المفتاح لأي جهة أخرى عدا Google Gemini API مباشرة من متصفحك.
-          </p>
+          <label class="block text-xs font-bold text-slate-700 mb-1">وضع نقطة النهاية (Endpoint)</label>
+          <select id="selectEndpointMode" dir="ltr" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="interactions">v1beta/interactions (افتراضي - مفاتيح AQ.)</option>
+            <option value="generateContent">v1beta/models/{model}:generateContent (تقليدي)</option>
+          </select>
         </div>
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">نموذج Gemini</label>
           <select id="selectGeminiModel" dir="ltr" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (موصى به)</option>
+            <option value="gemini-4-hydrogen">gemini-4-hydrogen (افتراضي)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
             <option value="gemini-2.0-flash">gemini-2.0-flash</option>
             <option value="custom">نموذج مخصص...</option>
           </select>
@@ -365,12 +101,18 @@
 
         <div id="customModelWrapper" class="hidden">
           <label class="block text-xs font-bold text-slate-700 mb-1">اسم النموذج المخصص</label>
-          <input id="inputCustomModel" type="text" dir="ltr" placeholder="مثال: gemini-2.5-flash-lite" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <input id="inputCustomModel" type="text" dir="ltr" placeholder="مثال: gemini-4-hydrogen" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
         </div>
+
+        <!-- نتيجة اختبار الاتصال -->
+        <div id="aiTestResultBox" class="hidden rounded-2xl p-3 border text-xs font-mono whitespace-pre-wrap break-all bg-slate-900 text-slate-100 border-slate-700 max-h-40 overflow-y-auto" dir="ltr"></div>
 
         <div class="flex flex-wrap gap-2 pt-2">
           <button type="submit" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl transition shadow-sm">
             حفظ وتفعيل AI
+          </button>
+          <button id="btnTestAiConnection" type="button" class="px-4 bg-indigo-50 hover:bg-indigo-100 text-brand-700 border border-indigo-200 font-bold py-2.5 rounded-xl transition">
+            اختبار الاتصال
           </button>
           <button id="btnDeleteAiKey" type="button" class="px-4 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold py-2.5 rounded-xl transition">
             حذف المفتاح
@@ -447,7 +189,7 @@
     const STORAGE_KEY = 'arabic_voice_shipments_v2';
     const AI_KEY_STORAGE = 'gemini_api_key_local';
     const AI_MODEL_STORAGE = 'gemini_model_local';
-
+    const AI_ENDPOINT_STORAGE = 'gemini_endpoint_mode_local';
     // البيانات التجريبية الأولية
     const DEFAULT_SHIPMENTS = [
       { id: 'SH-1042', location: 'الجبيل - الحويلات', deliveryStatus: 'قيد التوصيل', replyStatus: 'تم الرد', deliveryTime: 'اليوم 5 عصراً', notes: 'يفضل الاتصال قبل الوصول' },
@@ -496,10 +238,13 @@
     // عناصر إعدادات AI
     const aiModal = document.getElementById('aiModal');
     const inputGeminiKey = document.getElementById('inputGeminiKey');
+    const selectEndpointMode = document.getElementById('selectEndpointMode');
     const selectGeminiModel = document.getElementById('selectGeminiModel');
     const customModelWrapper = document.getElementById('customModelWrapper');
     const inputCustomModel = document.getElementById('inputCustomModel');
     const btnToggleKeyVisibility = document.getElementById('btnToggleKeyVisibility');
+    const btnTestAiConnection = document.getElementById('btnTestAiConnection');
+    const aiTestResultBox = document.getElementById('aiTestResultBox');
     const headerAiBadge = document.getElementById('headerAiBadge');
     const headerAiDot = document.getElementById('headerAiDot');
     const headerAiText = document.getElementById('headerAiText');
@@ -517,19 +262,25 @@
     }
 
     function getGeminiModel() {
-      return (localStorage.getItem(AI_MODEL_STORAGE) || 'gemini-2.5-flash').trim();
+      return (localStorage.getItem(AI_MODEL_STORAGE) || 'gemini-4-hydrogen').trim();
+    }
+
+    function getEndpointMode() {
+      const mode = (localStorage.getItem(AI_ENDPOINT_STORAGE) || 'interactions').trim();
+      return mode === 'generateContent' ? 'generateContent' : 'interactions';
     }
 
     function updateAiStatusUI() {
       const key = getGeminiKey();
       const model = getGeminiModel();
+      const mode = getEndpointMode();
       if (key) {
         headerAiBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
         headerAiDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
-        headerAiText.textContent = `مفعّل بالذكاء الاصطناعي (${model})`;
+        headerAiText.textContent = `مفعّل: ${model} (${mode})`;
 
         aiModalStatusBox.className = 'rounded-2xl p-3 border text-xs font-bold flex items-center justify-between bg-emerald-50 border-emerald-200 text-emerald-800';
-        aiModalStatusText.textContent = `مفعّل باستخدام النموذج: ${model}`;
+        aiModalStatusText.textContent = `مفعّل (${mode}) — النموذج: ${model}`;
         aiModalStatusPill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-600 text-white';
         aiModalStatusPill.textContent = 'متصل';
       } else {
@@ -546,8 +297,9 @@
 
     function openAiModal() {
       inputGeminiKey.value = getGeminiKey();
+      selectEndpointMode.value = getEndpointMode();
       const savedModel = getGeminiModel();
-      if (savedModel === 'gemini-2.5-flash' || savedModel === 'gemini-2.0-flash') {
+      if (['gemini-4-hydrogen', 'gemini-2.5-flash', 'gemini-2.0-flash'].includes(savedModel)) {
         selectGeminiModel.value = savedModel;
         customModelWrapper.classList.add('hidden');
         inputCustomModel.value = '';
@@ -556,20 +308,123 @@
         customModelWrapper.classList.remove('hidden');
         inputCustomModel.value = savedModel;
       }
+      aiTestResultBox.classList.add('hidden');
+      aiTestResultBox.textContent = '';
       updateAiStatusUI();
       aiModal.classList.remove('hidden');
     }
-
-    // تحميل البيانات من localStorage
-    function loadShipments() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) {
-            shipments = parsed.map(normalizeShipmentRecord);
-            return;
+    // استخراج النص من استجابة Interactions API أو generateContent
+    function extractResponseText(json) {
+      if (typeof json?.output_text === 'string' && json.output_text.trim()) {
+        return json.output_text;
+      }
+      if (Array.isArray(json?.outputs)) {
+        for (const out of json.outputs) {
+          if (typeof out?.text === 'string' && out.text.trim()) return out.text;
+          if (Array.isArray(out?.content)) {
+            const txt = out.content.map(c => c?.text || '').join('\n').trim();
+            if (txt) return txt;
           }
+        }
+      }
+      const candidateText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (typeof candidateText === 'string') return candidateText;
+      return '';
+    }
+
+    // إرسال طلب خفيف لاختبار الاتصال وإرجاع الحالة والتفاصيل
+    async function testGeminiConnection(apiKey, model, endpointMode) {
+      const prompt = 'Reply with OK in two words.';
+      let url = '';
+      let body = {};
+
+      if (endpointMode === 'generateContent') {
+        url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+        body = {
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0 }
+        };
+      } else {
+        url = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+        body = {
+          model,
+          input: prompt
+        };
+      }
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
+        body: JSON.stringify(body),
+      });
+
+      const rawBody = await res.text();
+      return { ok: res.ok, status: res.status, url, rawBody };
+    }
+
+    // استدعاء Google Gemini API لتحليل الأمر العربي وإرجاع JSON فقط
+    async function parseWithGemini(rawText) {
+      const apiKey = getGeminiKey();
+      const model = getGeminiModel();
+      const endpointMode = getEndpointMode();
+
+      const systemInstruction = `أنت مساعد ذكي لتتبع الشحنات باللغة العربية. حلّل أمر المستخدم وأعد JSON فقط بدون أي نص إضافي أو علامات markdown.
+الحقول المطلوبة داخل كائن JSON:
+- id: رقم الشحنة (يفضل بصيغة SH-XXXX إن كان رقماً فقط، أو null إذا لم يُذكر)
+- location: الموقع أو الحي (أو null إذا لم يُذكر)
+- deliveryStatus: إحدى القيم فقط ["قيد التوصيل","تم التسليم","مؤجل","ملغي","مرتجع"] أو null
+- replyStatus: إحدى القيم فقط ["تم الرد","لم يرد","مشغول","واتساب"] أو null
+- deliveryTime: موعد التسليم إن ذُكر (مثل "بكرة الساعة 5 العصر") أو null
+- notes: أي ملاحظة إضافية إن ذُكرت أو null
+- action: "add" إذا طلب إضافة شحنة جديدة، أو "update" إذا طلب تحديث، أو "upsert"`;
+
+      let res;
+      if (endpointMode === 'generateContent') {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+        res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents: [{ role: 'user', parts: [{ text: rawText }] }],
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: 'application/json',
+            }
+          }),
+        });
+      } else {
+        const url = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+        res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
+          body: JSON.stringify({
+            model,
+            input: `${systemInstruction}\n\nالأمر: ${rawText}`
+          }),
+        });
+      }
+
+      const rawText = await res.text();
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: ${rawText.slice(0, 220)}`);
+      }
+
+      const json = JSON.parse(rawText);
+      const textOut = extractResponseText(json);
+      const cleaned = textOut.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+      return JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
+    }
         }
       } catch (e) {
         console.error('تعذر قراءة البيانات المحفوظة', e);
@@ -1132,65 +987,46 @@
     document.getElementById('aiSettingsForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const key = inputGeminiKey.value.trim();
+      const endpointMode = selectEndpointMode.value === 'generateContent' ? 'generateContent' : 'interactions';
       const model = selectGeminiModel.value === 'custom'
-        ? (inputCustomModel.value.trim() || 'gemini-2.5-flash')
+        ? (inputCustomModel.value.trim() || 'gemini-4-hydrogen')
         : selectGeminiModel.value;
 
       if (key) localStorage.setItem(AI_KEY_STORAGE, key);
       else localStorage.removeItem(AI_KEY_STORAGE);
+      localStorage.setItem(AI_ENDPOINT_STORAGE, endpointMode);
       localStorage.setItem(AI_MODEL_STORAGE, model);
 
       updateAiStatusUI();
       aiModal.classList.add('hidden');
-      showToast(key ? `تم تفعيل Gemini AI (${model}) بنجاح` : 'تم الحفظ على وضع الأوامر المحلية الاحتياطي', 'success');
+      showToast(key ? `تم تفعيل ${model} (${endpointMode}) بنجاح` : 'تم الحفظ على وضع الأوامر المحلية الاحتياطي', 'success');
     });
 
-    document.getElementById('btnDeleteAiKey').addEventListener('click', () => {
-      localStorage.removeItem(AI_KEY_STORAGE);
-      inputGeminiKey.value = '';
-      updateAiStatusUI();
-      showToast('تم حذف مفتاح Gemini API من جهازك', 'info');
-    });
-
-    // أحداث نافذة الإضافة اليدوية
-    document.getElementById('btnAddModal').addEventListener('click', () => {
-      shipmentForm.reset();
-      shipmentModal.classList.remove('hidden');
-      document.getElementById('inputId').focus();
-    });
-    document.getElementById('btnCloseModal').addEventListener('click', () => shipmentModal.classList.add('hidden'));
-    document.getElementById('btnCancelModal').addEventListener('click', () => shipmentModal.classList.add('hidden'));
-    shipmentModal.addEventListener('click', (e) => { if (e.target === shipmentModal) shipmentModal.classList.add('hidden'); });
-
-    shipmentForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const record = normalizeShipmentRecord({
-        id: document.getElementById('inputId').value,
-        location: document.getElementById('inputLocation').value,
-        deliveryStatus: document.getElementById('inputDelivery').value,
-        replyStatus: document.getElementById('inputResponse').value,
-        deliveryTime: document.getElementById('inputDeliveryTime').value,
-        notes: document.getElementById('inputNotes').value,
-      });
-      if (!record.id || !record.location) return;
-      if (shipments.some(s => s.id.toLowerCase() === record.id.toLowerCase())) {
-        showToast(`الشحنة ${record.id} موجودة مسبقاً!`, 'warning');
+    btnTestAiConnection.addEventListener('click', async () => {
+      const key = inputGeminiKey.value.trim() || getGeminiKey();
+      if (!key) {
+        showToast('أدخل مفتاح API أولاً لاختبار الاتصال.', 'warning');
         return;
       }
-      shipments.unshift(record);
-      lastUpdatedId = record.id;
-      saveShipments();
-      renderTable();
-      shipmentModal.classList.add('hidden');
-      showToast(`تمت إضافة الشحنة ${record.id}`, 'success');
-    });
+      const endpointMode = selectEndpointMode.value === 'generateContent' ? 'generateContent' : 'interactions';
+      const model = selectGeminiModel.value === 'custom'
+        ? (inputCustomModel.value.trim() || 'gemini-4-hydrogen')
+        : selectGeminiModel.value;
 
-    // أحداث CSV وإعادة الضبط
-    document.getElementById('btnExportCsv').addEventListener('click', exportToCsv);
-    document.getElementById('csvFileInput').addEventListener('change', (e) => {
-      if (e.target.files && e.target.files[0]) {
-        importFromCsv(e.target.files[0]);
-        e.target.value = '';
+      aiTestResultBox.classList.remove('hidden');
+      aiTestResultBox.textContent = `Testing ${endpointMode} (${model})...`;
+      btnTestAiConnection.disabled = true;
+
+      try {
+        const result = await testGeminiConnection(key, model, endpointMode);
+        const summary = `HTTP ${result.status} (${result.ok ? 'OK' : 'ERROR'})\nEndpoint: ${result.url}\n\n${result.rawBody.slice(0, 800)}`;
+        aiTestResultBox.textContent = summary;
+        showToast(result.ok ? `نجح الاتصال (HTTP ${result.status})` : `فشل الاتصال (HTTP ${result.status})`, result.ok ? 'success' : 'error');
+      } catch (err) {
+        aiTestResultBox.textContent = `Network / Fetch Error:\n${err.message || err}`;
+        showToast('تعذر إرسال طلب الاختبار (تحقق من الشبكة أو CORS)', 'error');
+      } finally {
+        btnTestAiConnection.disabled = false;
       }
     });
 
@@ -1215,3 +1051,4 @@
   </script>
 </body>
 </html>
+```
