@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متتبع الشحنات الصوتي</title>
+  <!-- خط عربي عصري (Tajawal) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Tajawal', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* حركة نبض لزر الميكروفون أثناء الاستماع */
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      70% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .mic-listening {
+      animation: micPulse 1.4s infinite;
+      background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+    }
+
+    /* تمييز الصف المحدث مؤخراً */
+    @keyframes rowHighlight {
+      0% { background-color: #dcfce7; }
+      100% { background-color: transparent; }
+    }
+    .row-updated {
+      animation: rowHighlight 2.2s ease-out;
+    }
+
+    /* إخفاء شريط التمرير مع إبقاء التمرير سلساً */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28 sm:pb-16">
+
+  <!-- الشريط العلوي -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
+          <!-- أيقونة شاحنة توصيل -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">متتبع الشحنات الصوتي</h1>
+          <p class="text-xs text-slate-500">حفظ تلقائي • تحديث بالصوت العربي • جاهز للجوال</p>
+        </div>
+      </div>
+
+      <!-- أزرار سريعة (إضافة / تصدير / استيراد) -->
+      <div class="flex items-center gap-2">
+        <button id="btnAddModal" class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span class="hidden sm:inline">شحنة جديدة</span>
+          <span class="sm:hidden">إضافة</span>
+        </button>
+
+        <button id="btnExportCsv" title="تصدير CSV متوافق مع Excel" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span class="hidden md:inline">تصدير CSV</span>
+        </button>
+
+        <label for="csvFileInput" title="استيراد CSV" class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 border border-slate-200">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span class="hidden md:inline">استيراد</span>
+        </label>
+        <input id="csvFileInput" type="file" accept=".csv,text/csv" class="hidden" />
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- لوحة الإحصائيات السريعة -->
+    <section class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3">
+      <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500">إجمالي الشحنات</p>
+          <p id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
+        </div>
+        <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center font-bold">#</div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-3.5 border border-emerald-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-emerald-700">تم التسليم</p>
+          <p id="statDelivered" class="text-2xl font-extrabold text-emerald-600 mt-0.5">0</p>
+        </div>
+        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-3.5 border border-blue-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-blue-700">قيد التوصيل</p>
+          <p id="statInTransit" class="text-2xl font-extrabold text-blue-600 mt-0.5">0</p>
+        </div>
+        <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-3.5 border border-amber-200 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-amber-700">لم يرد</p>
+          <p id="statNoAnswer" class="text-2xl font-extrabold text-amber-600 mt-0.5">0</p>
+        </div>
+        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 8l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M5 3a2 2 0 00-2 2v1c0 8.284 6.716 15 15 15h1a2 2 0 002-2v-3.28a1 1 0 00-.684-.948l-4.493-1.498a1 1 0 00-1.21.502l-1.13 2.257a11.042 11.042 0 01-5.516-5.517l2.257-1.128a1 1 0 00.502-1.21L9.228 3.683A1 1 0 008.279 3H5z" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-3.5 border border-purple-200 shadow-sm flex items-center justify-between col-span-2 sm:col-span-1">
+        <div>
+          <p class="text-xs font-medium text-purple-700">مؤجل</p>
+          <p id="statPostponed" class="text-2xl font-extrabold text-purple-600 mt-0.5">0</p>
+        </div>
+        <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- بطاقة المساعد الصوتي العربي + الإدخال النصي السريع -->
+    <section class="bg-gradient-to-l from-indigo-600 to-brand-700 rounded-3xl p-4 sm:p-5 text-white shadow-lg">
+      <div class="flex flex-col md:flex-row items-center gap-4">
+        <!-- زر الميكروفون الكبير -->
+        <button id="btnVoiceToggle" type="button" class="shrink-0 w-20 h-20 rounded-full bg-white text-brand-700 hover:bg-indigo-50 flex flex-col items-center justify-center shadow-xl transition transform active:scale-95">
+          <svg id="micIcon" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+          </svg>
+          <span id="micBtnLabel" class="text-[11px] font-extrabold mt-0.5">تحدث الآن</span>
+        </button>
+
+        <!-- تفاصيل وحالة المساعد -->
+        <div class="flex-1 w-full text-center md:text-right space-y-2.5">
+          <div class="flex flex-wrap items-center justify-center md:justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold">المساعد الصوتي لتحديث الحالات (ar-SA)</h2>
+              <p id="voiceStatusText" class="text-xs text-indigo-100">اضغط الميكروفون وانطق رقم الشحنة والحالة الجديدة</p>
+            </div>
+            <span id="speechSupportBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/20 text-white">
+              جاهز للاستماع
+            </span>
+          </div>
+
+          <!-- شريط النص المسموع أو الإدخال اليدوي السريع -->
+          <form id="quickCommandForm" class="flex gap-2">
+            <input
+              id="quickCommandInput"
+              type="text"
+              placeholder='مثال: "شحنة 1042 تم التسليم" أو "1043 لم يرد مؤجل"'
+              class="flex-1 px-4 py-2.5 rounded-xl bg-white/95 text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-300"
+            />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition shrink-0 shadow">
+              تنفيذ
+            </button>
+          </form>
+
+          <!-- أمثلة ذكية قابلة للضغط للتجربة السريعة -->
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-1.5 pt-0.5">
+            <span class="text-[11px] text-indigo-200 ml-1">أمثلة سريعة:</span>
+            <button type="button" data-sample="شحنة 1042 تم التسليم" class="sample-cmd text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-full transition">"شحنة 1042 تم التسليم"</button>
+            <button type="button" data-sample="1043 لم يرد مؤجل" class="sample-cmd text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-full transition">"1043 لم يرد مؤجل"</button>
+            <button type="button" data-sample="شحنة 1044 تم الرد قيد التوصيل" class="sample-cmd text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-full transition">"شحنة 1044 تم الرد قيد التوصيل"</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- شريط البحث والتصفية -->
+    <section class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+      <div class="relative flex-1">
+        <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input id="searchInput" type="text" placeholder="ابحث برقم الشحنة، الموقع، أو الملاحظات..." class="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+      </div>
+
+      <div class="flex gap-2">
+        <select id="filterDelivery" class="flex-1 sm:flex-none px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <option value="">كل حالات التوصيل</option>
+          <option value="قيد التوصيل">قيد التوصيل</option>
+          <option value="تم التسليم">تم التسليم</option>
+          <option value="مؤجل">مؤجل</option>
+          <option value="مرتجع">مرتجع</option>
+          <option value="ملغي">ملغي</option>
+        </select>
+
+        <select id="filterResponse" class="flex-1 sm:flex-none px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <option value="">كل حالات الرد</option>
+          <option value="تم الرد">تم الرد</option>
+          <option value="لم يرد">لم يرد</option>
+          <option value="مشغول">مشغول</option>
+          <option value="مغلق">مغلق</option>
+          <option value="طلب تأجيل">طلب تأجيل</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- جدول تتبع الشحنات -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-800 text-sm sm:text-base">جدول الشحنات (<span id="visibleCount">0</span>)</h3>
+        <div class="flex items-center gap-2">
+          <button id="btnResetDemo" class="text-xs font-bold text-slate-500 hover:text-brand-600 px-2 py-1 rounded-lg hover:bg-slate-100 transition">إعادة ضبط تجريبي</button>
+          <button id="btnClearAll" class="text-xs font-bold text-rose-600 hover:text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-50 transition">مسح الكل</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-right border-collapse min-w-[740px]">
+          <thead class="bg-slate-50 text-slate-600 text-xs font-bold uppercase border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-4">رقم الشحنة</th>
+              <th class="py-3 px-4">الموقع / الحي</th>
+              <th class="py-3 px-4">حالة التوصيل</th>
+              <th class="py-3 px-4">حالة الرد</th>
+              <th class="py-3 px-4">ملاحظات / موعد</th>
+              <th class="py-3 px-4 text-center">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="shipmentsTableBody" class="divide-y divide-slate-100 text-sm">
+            <!-- تُملأ الصفوف عبر JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- رسالة في حال عدم وجود نتائج -->
+      <div id="emptyState" class="hidden py-12 text-center px-4">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+          </svg>
+        </div>
+        <p class="font-bold text-slate-700">لا توجد شحنات مطابقة</p>
+        <p class="text-xs text-slate-500 mt-1">أضف شحنة جديدة أو عدّل خيارات البحث والتصفية.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- زر ميكروفون عائم للجوال فقط لسهولة الاستخدام بيد واحدة -->
+  <button id="fabMic" type="button" class="sm:hidden fixed bottom-5 left-5 z-40 w-14 h-14 rounded-full bg-brand-600 text-white shadow-xl flex items-center justify-center active:scale-95 transition">
+    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+    </svg>
+  </button>
+
+  <!-- نافذة إضافة / تعديل شحنة (Modal) -->
+  <div id="shipmentModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="modalTitle" class="text-lg font-extrabold text-slate-900">إضافة شحنة جديدة</h3>
+        <button id="btnCloseModal" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">✕</button>
+      </div>
+
+      <form id="shipmentForm" class="space-y-3">
+        <input type="hidden" id="editOriginalId" />
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">رقم الشحنة *</label>
+          <input id="inputId" type="text" required placeholder="مثال: SH-1045" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">الموقع / الحي *</label>
+          <input id="inputLocation" type="text" required placeholder="مثال: الجبيل - الفناتير" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">حالة التوصيل</label>
+            <select id="inputDelivery" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="قيد التوصيل">قيد التوصيل</option>
+              <option value="تم التسليم">تم التسليم</option>
+              <option value="مؤجل">مؤجل</option>
+              <option value="مرتجع">مرتجع</option>
+              <option value="ملغي">ملغي</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">حالة الرد</label>
+            <select id="inputResponse" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="لم يرد">لم يرد</option>
+              <option value="تم الرد">تم الرد</option>
+              <option value="مشغول">مشغول</option>
+              <option value="مغلق">مغلق</option>
+              <option value="طلب تأجيل">طلب تأجيل</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات / موعد التسليم</label>
+          <input id="inputNotes" type="text" placeholder="مثال: يفضل بعد 5 عصراً" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl transition shadow-sm">حفظ</button>
+          <button id="btnCancelModal" type="button" class="px-5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl transition">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- حاوية الإشعارات الفورية (Toast) -->
+  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+  <script>
+    // مفتاح التخزين المحلي في المتصفح
+    const STORAGE_KEY = 'arabic_voice_shipments_v1';
+
+    // البيانات التجريبية الأولية
+    const DEFAULT_SHIPMENTS = [
+      { id: 'SH-1042', location: 'الجبيل - الحويلات', delivery: 'قيد التوصيل', response: 'تم الرد', notes: 'يفضل بعد 5 عصراً' },
+      { id: 'SH-1043', location: 'الجبيل - الفناتير', delivery: 'مؤجل', response: 'لم يرد', notes: 'محاولة اتصال ثانية' },
+      { id: 'SH-1044', location: 'الدمام - الشاطئ', delivery: 'قيد التوصيل', response: 'لم يرد', notes: 'دفع نقدي عند الاستلام' },
+      { id: 'SH-1045', location: 'الجبيل - جلمودة', delivery: 'تم التسليم', response: 'تم الرد', notes: 'تم التسليم للعميل مباشرة' },
+    ];
+
+    // خيارات الحالات وألوانها
+    const DELIVERY_OPTIONS = ['قيد التوصيل', 'تم التسليم', 'مؤجل', 'مرتجع', 'ملغي'];
+    const RESPONSE_OPTIONS = ['تم الرد', 'لم يرد', 'مشغول', 'مغلق', 'طلب تأجيل'];
+
+    const DELIVERY_CLASSES = {
+      'تم التسليم': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      'قيد التوصيل': 'bg-blue-50 text-blue-700 border-blue-200',
+      'مؤجل': 'bg-purple-50 text-purple-700 border-purple-200',
+      'مرتجع': 'bg-orange-50 text-orange-700 border-orange-200',
+      'ملغي': 'bg-rose-50 text-rose-700 border-rose-200',
+    };
+
+    const RESPONSE_CLASSES = {
+      'تم الرد': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      'لم يرد': 'bg-amber-50 text-amber-700 border-amber-200',
+      'مشغول': 'bg-orange-50 text-orange-700 border-orange-200',
+      'مغلق': 'bg-rose-50 text-rose-700 border-rose-200',
+      'طلب تأجيل': 'bg-purple-50 text-purple-700 border-purple-200',
+    };
+
+    let shipments = [];
+    let lastUpdatedId = null;
+
+    // عناصر الواجهة
+    const tableBody = document.getElementById('shipmentsTableBody');
+    const emptyState = document.getElementById('emptyState');
+    const visibleCount = document.getElementById('visibleCount');
+    const searchInput = document.getElementById('searchInput');
+    const filterDelivery = document.getElementById('filterDelivery');
+    const filterResponse = document.getElementById('filterResponse');
+    const quickCommandInput = document.getElementById('quickCommandInput');
+    const btnVoiceToggle = document.getElementById('btnVoiceToggle');
+    const fabMic = document.getElementById('fabMic');
+    const micBtnLabel = document.getElementById('micBtnLabel');
+    const voiceStatusText = document.getElementById('voiceStatusText');
+    const speechSupportBadge = document.getElementById('speechSupportBadge');
+
+    // عناصر النافذة المنبثقة
+    const shipmentModal = document.getElementById('shipmentModal');
+    const shipmentForm = document.getElementById('shipmentForm');
+    const modalTitle = document.getElementById('modalTitle');
+    const editOriginalId = document.getElementById('editOriginalId');
+    const inputId = document.getElementById('inputId');
+    const inputLocation = document.getElementById('inputLocation');
+    const inputDelivery = document.getElementById('inputDelivery');
+    const inputResponse = document.getElementById('inputResponse');
+    const inputNotes = document.getElementById('inputNotes');
+
+    // تحميل البيانات من localStorage
+    function loadShipments() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            shipments = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('تعذر قراءة البيانات المحفوظة', e);
+      }
+      shipments = JSON.parse(JSON.stringify(DEFAULT_SHIPMENTS));
+      saveShipments();
+    }
+
+    // حفظ البيانات في localStorage
+    function saveShipments() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(shipments));
+      } catch (e) {
+        console.error('تعذر حفظ البيانات', e);
+      }
+    }
+
+    // إظهار إشعار Toast أنيق
+    function showToast(message, type = 'success', actionLabel = null, onAction = null) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white',
+        warning: 'bg-amber-500 text-slate-950',
+      };
+      toast.className = `pointer-events-auto rounded-2xl px-4 py-3 shadow-xl flex items-center justify-between gap-3 text-sm font-bold transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span class="leading-snug">${message}</span>`;
+
+      if (actionLabel && typeof onAction === 'function') {
+        const btn = document.createElement('button');
+        btn.className = 'shrink-0 bg-white/25 hover:bg-white/35 px-2.5 py-1 rounded-lg text-xs font-extrabold transition';
+        btn.textContent = actionLabel;
+        btn.addEventListener('click', () => {
+          onAction();
+          toast.remove();
+        });
+        toast.appendChild(btn);
+      }
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, actionLabel ? 6500 : 3800);
+    }
+
+    // تحديث لوحة الإحصائيات
+    function updateStats() {
+      document.getElementById('statTotal').textContent = shipments.length;
+      document.getElementById('statDelivered').textContent = shipments.filter(s => s.delivery === 'تم التسليم').length;
+      document.getElementById('statInTransit').textContent = shipments.filter(s => s.delivery === 'قيد التوصيل').length;
+      document.getElementById('statNoAnswer').textContent = shipments.filter(s => s.response === 'لم يرد').length;
+      document.getElementById('statPostponed').textContent = shipments.filter(s => s.delivery === 'مؤجل' || s.response === 'طلب تأجيل').length;
+    }
+
+    // رسم جدول الشحنات بناءً على البحث والتصفية
+    function renderTable() {
+      const q = searchInput.value.trim().toLowerCase();
+      const fd = filterDelivery.value;
+      const fr = filterResponse.value;
+
+      const filtered = shipments.filter(s => {
+        const matchQ = !q ||
+          s.id.toLowerCase().includes(q) ||
+          (s.location || '').toLowerCase().includes(q) ||
+          (s.notes || '').toLowerCase().includes(q);
+        const matchD = !fd || s.delivery === fd;
+        const matchR = !fr || s.response === fr;
+        return matchQ && matchD && matchR;
+      });
+
+      visibleCount.textContent = filtered.length;
+      tableBody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+      }
+
+      filtered.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = `hover:bg-slate-50/80 transition ${lastUpdatedId === item.id ? 'row-updated' : ''}`;
+
+        const deliverySelect = document.createElement('select');
+        deliverySelect.className = `text-xs font-bold px-2.5 py-1.5 rounded-full border cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 ${DELIVERY_CLASSES[item.delivery] || 'bg-slate-100 text-slate-700 border-slate-200'}`;
+        DELIVERY_OPTIONS.forEach(opt => {
+          const o = document.createElement('option');
+          o.value = opt;
+          o.textContent = opt;
+          if (opt === item.delivery) o.selected = true;
+          deliverySelect.appendChild(o);
+        });
+        deliverySelect.addEventListener('change', (e) => {
+          item.delivery = e.target.value;
+          lastUpdatedId = item.id;
+          saveShipments();
+          updateStats();
+          renderTable();
+          showToast(`تم تحديث حالة توصيل ${item.id} إلى "${item.delivery}"`, 'success');
+        });
+
+        const responseSelect = document.createElement('select');
+        responseSelect.className = `text-xs font-bold px-2.5 py-1.5 rounded-full border cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 ${RESPONSE_CLASSES[item.response] || 'bg-slate-100 text-slate-700 border-slate-200'}`;
+        RESPONSE_OPTIONS.forEach(opt => {
+          const o = document.createElement('option');
+          o.value = opt;
+          o.textContent = opt;
+          if (opt === item.response) o.selected = true;
+          responseSelect.appendChild(o);
+        });
+        responseSelect.addEventListener('change', (e) => {
+          item.response = e.target.value;
+          lastUpdatedId = item.id;
+          saveShipments();
+          updateStats();
+          renderTable();
+          showToast(`تم تحديث حالة رد ${item.id} إلى "${item.response}"`, 'success');
+        });
+
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-extrabold text-brand-700 whitespace-nowrap">${escapeHtml(item.id)}</td>
+          <td class="py-3 px-4 text-slate-800 font-medium">${escapeHtml(item.location || '-')}</td>
+          <td class="py-3 px-4" data-cell="delivery"></td>
+          <td class="py-3 px-4" data-cell="response"></td>
+          <td class="py-3 px-4 text-slate-500 text-xs max-w-[200px]">${escapeHtml(item.notes || '-')}</td>
+          <td class="py-3 px-4 text-center whitespace-nowrap">
+            <button data-edit="${escapeHtml(item.id)}" class="text-xs font-bold text-brand-600 hover:bg-brand-50 px-2.5 py-1.5 rounded-lg transition">تعديل</button>
+            <button data-delete="${escapeHtml(item.id)}" class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition">حذف</button>
+          </td>
+        `;
+
+        tr.querySelector('[data-cell="delivery"]').appendChild(deliverySelect);
+        tr.querySelector('[data-cell="response"]').appendChild(responseSelect);
+
+        tr.querySelector('[data-edit]').addEventListener('click', () => openEditModal(item.id));
+        tr.querySelector('[data-delete]').addEventListener('click', () => deleteShipment(item.id));
+
+        tableBody.appendChild(tr);
+      });
+
+      updateStats();
+      lastUpdatedId = null;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // تحويل الأرقام العربية المشرقية (١٢٣٤) إلى أرقام قياسية (1234)
+    function normalizeArabicDigits(text) {
+      return text.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    }
+
+    // تحليل الأمر الصوتي أو النصي بذكاء
+    function parseAndExecuteCommand(rawText) {
+      const text = normalizeArabicDigits((rawText || '').trim());
+      if (!text) {
+        showToast('لم يتم التقاط أي أمر، حاول مرة أخرى.', 'warning');
+        return;
+      }
+
+      // 1. استخراج رقم الشحنة (مثل SH-1042 أو 1042)
+      const shMatch = text.match(/SH[-\s]?(\d+)/i);
+      const numMatch = text.match(/(\d{2,})/);
+      const extractedDigits = shMatch ? shMatch[1] : (numMatch ? numMatch[1] : null);
+
+      // 2. استخراج حالة التوصيل
+      let delivery = null;
+      if (/تم التسليم|سلمت|سلمتها|مستلم|وصلت/.test(text)) delivery = 'تم التسليم';
+      else if (/قيد التوصيل|جاري التوصيل|في الطريق/.test(text)) delivery = 'قيد التوصيل';
+      else if (/مرتجع|ارجاع|إرجاع|رفض الاستلام/.test(text)) delivery = 'مرتجع';
+      else if (/ملغي|إلغاء|الغاء|ملغاة/.test(text)) delivery = 'ملغي';
+      else if (/مؤجل|تأجيل|تاجيل|اجلها|بكرة|غدا|غداً/.test(text)) delivery = 'مؤجل';
+
+      // 3. استخراج حالة الرد
+      let response = null;
+      if (/لم يرد|ما رد|ما يرد|بدون رد|لا يرد/.test(text)) response = 'لم يرد';
+      else if (/تم الرد|رد|يرد|جاوب/.test(text)) response = 'تم الرد';
+      else if (/مشغول/.test(text)) response = 'مشغول';
+      else if (/مغلق|مقفل|مطفأ|مفصول/.test(text)) response = 'مغلق';
+      else if (/طلب تأجيل|طلب تاجيل/.test(text)) response = 'طلب تأجيل';
+
+      if (!extractedDigits) {
+        showToast(`لم أتمكن من تمييز رقم الشحنة في: "${rawText}"`, 'warning');
+        return;
+      }
+
+      const normalizedId = `SH-${extractedDigits}`;
+      const existing = shipments.find(s =>
+        s.id.toUpperCase() === normalizedId ||
+        s.id.replace(/\D/g, '') === extractedDigits
+      );
+
+      if (!existing) {
+        showToast(
+          `الشحنة ${normalizedId} غير موجودة. هل تريد إضافتها؟`,
+          'warning',
+          'إضافة الآن',
+          () => {
+            shipments.unshift({
+              id: normalizedId,
+              location: 'غير محدد',
+              delivery: delivery || 'قيد التوصيل',
+              response: response || 'لم يرد',
+              notes: `أضيفت بالأمر: ${rawText}`,
+            });
+            lastUpdatedId = normalizedId;
+            saveShipments();
+            renderTable();
+            showToast(`تمت إضافة الشحنة ${normalizedId} بنجاح`, 'success');
+          }
+        );
+        return;
+      }
+
+      if (!delivery && !response) {
+        showToast(`وُجدت الشحنة ${existing.id}، لكن لم تُذكر حالة واضحة للتحديث.`, 'info');
+        return;
+      }
+
+      const changes = [];
+      if (delivery) {
+        existing.delivery = delivery;
+        changes.push(`التوصيل: ${delivery}`);
+      }
+      if (response) {
+        existing.response = response;
+        changes.push(`الرد: ${response}`);
+      }
+
+      lastUpdatedId = existing.id;
+      saveShipments();
+      renderTable();
+      showToast(`✅ تم تحديث ${existing.id} (${changes.join(' | ')})`, 'success');
+    }
+
+    // إعداد التعرّف على الصوت العربي (Web Speech API)
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListening = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'ar-SA';
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isListening = true;
+        btnVoiceToggle.classList.add('mic-listening', 'text-white');
+        btnVoiceToggle.classList.remove('bg-white', 'text-brand-700');
+        fabMic.classList.add('mic-listening');
+        micBtnLabel.textContent = 'أستمع...';
+        voiceStatusText.textContent = 'تحدث الآن... مثلاً: "شحنة 1042 تم التسليم"';
+        speechSupportBadge.textContent = 'جارٍ الاستماع';
+      };
+
+      recognition.onresult = (event) => {
+        let finalTranscript = '';
+        let interimTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const t = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalTranscript += t;
+          else interimTranscript += t;
+        }
+        const combined = (finalTranscript || interimTranscript).trim();
+        quickCommandInput.value = combined;
+        voiceStatusText.textContent = `المسموع: "${combined}"`;
+
+        if (finalTranscript.trim()) {
+          parseAndExecuteCommand(finalTranscript.trim());
+        }
+      };
+
+      recognition.onerror = (event) => {
+        stopListeningUI();
+        if (event.error === 'not-allowed') {
+          showToast('يرجى السماح بصلاحية الميكروفون في المتصفح.', 'error');
+        } else if (event.error !== 'no-speech') {
+          showToast('حدث خطأ في التعرف على الصوت، يمكنك الكتابة في الحقل.', 'warning');
+        }
+      };
+
+      recognition.onend = () => {
+        stopListeningUI();
+      };
+    } else {
+      speechSupportBadge.textContent = 'الميكروفون غير مدعوم';
+      speechSupportBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-400 text-slate-950';
+      voiceStatusText.textContent = 'متصفحك لا يدعم الإملاء الصوتي المباشر، استخدم حقل الأوامر السريع أدناه.';
+    }
+
+    function stopListeningUI() {
+      isListening = false;
+      btnVoiceToggle.classList.remove('mic-listening', 'text-white');
+      btnVoiceToggle.classList.add('bg-white', 'text-brand-700');
+      fabMic.classList.remove('mic-listening');
+      micBtnLabel.textContent = 'تحدث الآن';
+      speechSupportBadge.textContent = SpeechRecognition ? 'جاهز للاستماع' : 'غير مدعوم';
+    }
+
+    function toggleVoiceRecognition() {
+      if (!recognition) {
+        showToast('المتصفح الحالي لا يدعم Web Speech API، استخدم Chrome على أندرويد أو حقل الإدخال السريع.', 'warning');
+        quickCommandInput.focus();
+        return;
+      }
+      if (isListening) {
+        recognition.stop();
+      } else {
+        try {
+          recognition.start();
+        } catch (e) {
+          stopListeningUI();
+        }
+      }
+    }
+
+    // إدارة النافذة المنبثقة (إضافة / تعديل)
+    function openAddModal() {
+      modalTitle.textContent = 'إضافة شحنة جديدة';
+      editOriginalId.value = '';
+      inputId.value = '';
+      inputLocation.value = '';
+      inputDelivery.value = 'قيد التوصيل';
+      inputResponse.value = 'لم يرد';
+      inputNotes.value = '';
+      shipmentModal.classList.remove('hidden');
+      inputId.focus();
+    }
+
+    function openEditModal(id) {
+      const item = shipments.find(s => s.id === id);
+      if (!item) return;
+      modalTitle.textContent = `تعديل الشحنة ${item.id}`;
+      editOriginalId.value = item.id;
+      inputId.value = item.id;
+      inputLocation.value = item.location;
+      inputDelivery.value = item.delivery;
+      inputResponse.value = item.response;
+      inputNotes.value = item.notes;
+      shipmentModal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      shipmentModal.classList.add('hidden');
+    }
+
+    function deleteShipment(id) {
+      shipments = shipments.filter(s => s.id !== id);
+      saveShipments();
+      renderTable();
+      showToast(`تم حذف الشحنة ${id}`, 'info');
+    }
+
+    // تصدير CSV مع BOM لدعم اللغة العربية في Excel
+    function exportToCsv() {
+      if (shipments.length === 0) {
+        showToast('الجدول فارغ، لا توجد بيانات للتصدير.', 'warning');
+        return;
+      }
+      const headers = ['رقم الشحنة', 'الموقع / الحي', 'حالة التوصيل', 'حالة الرد', 'ملاحظات / موعد'];
+      const rows = shipments.map(s => [
+        s.id,
+        s.location || '',
+        s.delivery || '',
+        s.response || '',
+        s.notes || ''
+      ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `shipments_${dateStr}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير ملف CSV بنجاح (متوافق مع Excel)', 'success');
+    }
+
+    // استيراد CSV
+    function importFromCsv(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = (e.target.result || '').replace(/^\uFEFF/, '');
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length < 2) {
+          showToast('ملف CSV فارغ أو لا يحتوي على صفوف بيانات.', 'warning');
+          return;
+        }
+        let added = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i]);
+          if (cols.length >= 1 && cols[0].trim()) {
+            const id = cols[0].trim();
+            const existingIdx = shipments.findIndex(s => s.id === id);
+            const record = {
+              id,
+              location: (cols[1] || 'غير محدد').trim(),
+              delivery: DELIVERY_OPTIONS.includes((cols[2] || '').trim()) ? cols[2].trim() : 'قيد التوصيل',
+              response: RESPONSE_OPTIONS.includes((cols[3] || '').trim()) ? cols[3].trim() : 'لم يرد',
+              notes: (cols[4] || '').trim(),
+            };
+            if (existingIdx >= 0) shipments[existingIdx] = record;
+            else shipments.unshift(record);
+            added++;
+          }
+        }
+        saveShipments();
+        renderTable();
+        showToast(`تم استيراد ${added} شحنة بنجاح`, 'success');
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function parseCsvLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"' && line[i + 1] === '"') {
+          current += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current);
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current);
+      return result;
+    }
+
+    // ربط الأحداث
+    btnVoiceToggle.addEventListener('click', toggleVoiceRecognition);
+    fabMic.addEventListener('click', toggleVoiceRecognition);
+
+    document.getElementById('quickCommandForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      parseAndExecuteCommand(quickCommandInput.value);
+      quickCommandInput.value = '';
+    });
+
+    document.querySelectorAll('.sample-cmd').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sample = btn.getAttribute('data-sample');
+        quickCommandInput.value = sample;
+        parseAndExecuteCommand(sample);
+      });
+    });
+
+    searchInput.addEventListener('input', renderTable);
+    filterDelivery.addEventListener('change', renderTable);
+    filterResponse.addEventListener('change', renderTable);
+
+    document.getElementById('btnAddModal').addEventListener('click', openAddModal);
+    document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+    document.getElementById('btnCancelModal').addEventListener('click', closeModal);
+    shipmentModal.addEventListener('click', (e) => {
+      if (e.target === shipmentModal) closeModal();
+    });
+
+    shipmentForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = inputId.value.trim();
+      const location = inputLocation.value.trim();
+      const delivery = inputDelivery.value;
+      const response = inputResponse.value;
+      const notes = inputNotes.value.trim();
+      const orig = editOriginalId.value;
+
+      if (!id || !location) return;
+
+      if (orig) {
+        const idx = shipments.findIndex(s => s.id === orig);
+        if (idx >= 0) {
+          shipments[idx] = { id, location, delivery, response, notes };
+          lastUpdatedId = id;
+          showToast(`تم تعديل الشحنة ${id}`, 'success');
+        }
+      } else {
+        if (shipments.some(s => s.id.toLowerCase() === id.toLowerCase())) {
+          showToast(`الشحنة ${id} موجودة مسبقاً!`, 'warning');
+          return;
+        }
+        shipments.unshift({ id, location, delivery, response, notes });
+        lastUpdatedId = id;
+        showToast(`تمت إضافة الشحنة ${id}`, 'success');
+      }
+
+      saveShipments();
+      renderTable();
+      closeModal();
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', exportToCsv);
+    document.getElementById('csvFileInput').addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        importFromCsv(e.target.files[0]);
+        e.target.value = '';
+      }
+    });
+
+    document.getElementById('btnResetDemo').addEventListener('click', () => {
+      shipments = JSON.parse(JSON.stringify(DEFAULT_SHIPMENTS));
+      saveShipments();
+      renderTable();
+      showToast('تمت إعادة ضبط البيانات التجريبية', 'info');
+    });
+
+    document.getElementById('btnClearAll').addEventListener('click', () => {
+      shipments = [];
+      saveShipments();
+      renderTable();
+      showToast('تم مسح جميع الشحنات', 'info');
+    });
+
+    // بدء التشغيل
+    loadShipments();
+    renderTable();
+  </script>
+</body>
+</html>
